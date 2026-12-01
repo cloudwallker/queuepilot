@@ -152,3 +152,11 @@ def test_health_stats_and_metrics(client):
     metrics = client.get("/metrics")
     assert 'queuepilot_jobs{status="queued"} 1' in metrics.text
     assert metrics.headers["content-type"].startswith("text/plain")
+
+def test_oldest_first_pages_are_reverse_of_default(client):
+    for item in ("one", "two", "three"):
+        assert client.post("/api/jobs", json={"text": item}).status_code == 202
+    newest = client.get("/api/jobs").json()["items"]
+    page = client.get("/api/jobs?oldest_first=true&status=queued&limit=2").json()
+    assert [j["id"] for j in page["items"]] == [j["id"] for j in reversed(newest)][:2]
+    assert page["total"] == 3
