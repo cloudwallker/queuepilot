@@ -231,3 +231,5 @@ QueuePilot is intended for learning, local demonstrations, and reading the mecha
 ## Interface
 
 Local job execution with readable task status, inline input feedback, visible keyboard focus, and layouts for desktop and mobile.
+
+Use `GET /api/jobs?status=queued&oldest_first=true` to inspect the oldest queued jobs first. The ordering also applies across limit/offset pages.

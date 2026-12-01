@@ -139,14 +139,15 @@ class Store:
         with self._connection() as conn:
             return self._public(self._row(conn, job_id))
 
-    def list_jobs(self, status: str | None = None, limit: int = 20, offset: int = 0) -> dict:
+    def list_jobs(self, status: str | None = None, limit: int = 20, offset: int = 0, *, oldest_first: bool = False) -> dict:
+        ordering = "created_at ASC,id ASC" if oldest_first else "created_at DESC,id DESC"
         where, args = (" WHERE status = ?", (status,)) if status else ("", ())
         with self._connection() as conn:
             # One read snapshot keeps the count and page consistent during writes.
             conn.execute("BEGIN")
             total = conn.execute("SELECT COUNT(*) FROM jobs" + where, args).fetchone()[0]
             rows = conn.execute(
-                "SELECT * FROM jobs" + where + " ORDER BY created_at DESC,id DESC LIMIT ? OFFSET ?",
+                "SELECT * FROM jobs" + where + f" ORDER BY {ordering} LIMIT ? OFFSET ?",
                 (*args, limit, offset),
             ).fetchall()
             return {

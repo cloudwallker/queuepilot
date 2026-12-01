@@ -231,3 +231,5 @@ QueuePilot 适合学习、单机演示和阅读持久化队列的实现。SQLite
 ## 界面体验
 
 本地后台任务执行工具，提供清晰的任务状态、行内输入反馈、可见键盘焦点和桌面及手机布局。
+
+使用 `GET /api/jobs?status=queued&oldest_first=true` 可以优先检查等待最久的任务，也可配合 limit、offset 翻页。
