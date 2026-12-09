@@ -170,3 +170,14 @@ def test_list_filters_paginates_and_counts(store, clock):
     assert store.list_jobs(limit=1, offset=1)["items"][0]["id"] == first["id"]
     assert store.list_jobs(status="queued")["total"] == 1
     assert store.stats()["counts"]["cancelled"] == 1
+
+
+def test_ready_to_claim_respects_backoff(store, clock):
+    job, _ = store.submit(payload(), "ready-metric")
+    assert store.stats()["ready_to_claim"] == 1
+    claimed = store.claim()
+    assert store.stats()["ready_to_claim"] == 0
+    store.fail(job["id"], claimed["lease_token"], "retry", retry_base=10)
+    assert store.stats()["ready_to_claim"] == 0
+    clock.value += 10
+    assert store.stats()["ready_to_claim"] == 1

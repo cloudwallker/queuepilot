@@ -278,4 +278,9 @@ class Store:
             attempts = conn.execute("SELECT COALESCE(SUM(total_attempts),0) FROM jobs").fetchone()[
                 0
             ]
-            return {"total": sum(counts.values()), "counts": counts, "total_attempts": attempts}
+            ready = conn.execute(
+                """SELECT COUNT(*) FROM jobs WHERE status IN ('queued','retry_wait')
+                   AND available_at <= ? AND attempt < max_attempts""", (self.clock(),)
+            ).fetchone()[0]
+            return {"total": sum(counts.values()), "counts": counts, "total_attempts": attempts,
+                    "ready_to_claim": ready}
