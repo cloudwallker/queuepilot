@@ -231,3 +231,9 @@ QueuePilot is intended for learning, local demonstrations, and reading the mecha
 ## Interface
 
 Local job execution with readable task status, inline input feedback, visible keyboard focus, and layouts for desktop and mobile.
+
+Queue statistics and Prometheus metrics now distinguish jobs eligible for a worker claim from delayed retries.
+
+```sh
+curl http://127.0.0.1:8765/metrics
+```

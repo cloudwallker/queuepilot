@@ -148,6 +148,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         )
         lines.extend(
             [
+                "# HELP queuepilot_ready_to_claim Jobs eligible for a worker claim now.",
+                "# TYPE queuepilot_ready_to_claim gauge",
+                f"queuepilot_ready_to_claim {snapshot['ready_to_claim']}",
                 "# HELP queuepilot_attempts_total Persisted execution attempts.",
                 "# TYPE queuepilot_attempts_total counter",
                 f"queuepilot_attempts_total {snapshot['total_attempts']}",
