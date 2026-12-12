@@ -243,3 +243,7 @@ The console and `/api/stats` distinguish ready jobs from delayed jobs. `next_due
 The console, `/api/stats` (`expired_leases`) and Prometheus gauge `queuepilot_expired_leases` show running jobs awaiting recovery after lease expiry. Reading these metrics does not reclaim jobs or change retry timing.
 
 Use `GET /api/jobs?status=queued&oldest_first=true` to inspect the oldest queued jobs first. The ordering also applies across limit/offset pages.
+
+## Inspect ready jobs without claiming them
+
+`GET /api/jobs?ready_only=true&oldest_first=true` lists queued jobs and due retries with attempts remaining. The filter applies before counting and pagination, intersects with `status`, and never acquires a lease. Workers can claim jobs after this snapshot. Two SQLite indexes speed up browsing in both chronological directions, with additional storage and write cost.

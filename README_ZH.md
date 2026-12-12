@@ -243,3 +243,7 @@ curl http://127.0.0.1:8765/metrics
 控制台、`/api/stats` 中的 `expired_leases` 和 Prometheus 指标 `queuepilot_expired_leases` 显示租约过期但尚未回收的运行中任务数。读取指标不会回收任务或更改重试时间。
 
 使用 `GET /api/jobs?status=queued&oldest_first=true` 可以优先检查等待最久的任务，也可配合 limit、offset 翻页。
+
+## 只读检查可领取任务
+
+`GET /api/jobs?ready_only=true&oldest_first=true` 列出当前到期且仍有尝试次数的排队与重试任务。筛选先于计数和分页，可与 `status` 取交集，不会占用租约。结果仅代表请求时的快照。新增两个 SQLite 索引以加快正反时间顺序浏览，会增加存储和写入开销。

@@ -48,6 +48,9 @@ class Store:
                     error TEXT
                 );
                 CREATE INDEX IF NOT EXISTS jobs_ready ON jobs(status, available_at);
+                CREATE INDEX IF NOT EXISTS jobs_by_creation ON jobs(created_at, id);
+                CREATE INDEX IF NOT EXISTS jobs_by_status_creation
+                    ON jobs(status, created_at, id);
                 CREATE TABLE IF NOT EXISTS events (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     job_id TEXT NOT NULL REFERENCES jobs(id),
@@ -146,9 +149,22 @@ class Store:
         offset: int = 0,
         *,
         oldest_first: bool = False,
+        ready_only: bool = False,
     ) -> dict:
         ordering = "created_at ASC,id ASC" if oldest_first else "created_at DESC,id DESC"
-        where, args = (" WHERE status = ?", (status,)) if status else ("", ())
+        clauses = []
+        args: list[str | float] = []
+        if status:
+            clauses.append("status = ?")
+            args.append(status)
+        if ready_only:
+            clauses.extend([
+                "status IN ('queued','retry_wait')",
+                "available_at <= ?",
+                "attempt < max_attempts",
+            ])
+            args.append(self.clock())
+        where = " WHERE " + " AND ".join(clauses) if clauses else ""
         with self._connection() as conn:
             # One read snapshot keeps the count and page consistent during writes.
             conn.execute("BEGIN")

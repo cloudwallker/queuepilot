@@ -217,3 +217,18 @@ def test_next_due_distinguishes_ready_delayed_and_cancelled(store, clock):
     assert stats["ready_to_claim"] == 2
     assert stats["delayed_jobs"] == 0
     assert stats["next_due_in_seconds"] is None
+
+def test_ready_only_uses_the_claim_window_without_mutating_jobs(store, clock):
+    job, _ = store.submit(payload())
+    assert store.list_jobs(ready_only=True)["total"] == 1
+    claim = store.claim()
+    assert store.list_jobs(ready_only=True)["total"] == 0
+    assert store.fail(job["id"], claim["lease_token"], "provider_unavailable")
+    assert store.list_jobs(ready_only=True)["total"] == 0
+    clock.value = 1002
+    assert store.list_jobs("queued", ready_only=True)["total"] == 0
+    page = store.list_jobs("retry_wait", ready_only=True)
+    assert page["total"] == 1
+    assert page["items"][0]["id"] == job["id"]
+    assert store.get(job["id"])["status"] == "retry_wait"
+    assert store.stats()["ready_to_claim"] == page["total"]

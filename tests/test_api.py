@@ -162,3 +162,11 @@ def test_oldest_first_pages_are_reverse_of_default(client):
     page = client.get("/api/jobs?oldest_first=true&status=queued&limit=2").json()
     assert [j["id"] for j in page["items"]] == [j["id"] for j in reversed(newest)][:2]
     assert page["total"] == 3
+
+def test_ready_filter_keeps_count_consistent_across_pages(client):
+    for text in ("ready-one", "ready-two"):
+        assert client.post("/api/jobs", json={"text": text}).status_code == 202
+    page = client.get("/api/jobs?ready_only=true&offset=1&limit=1").json()
+    assert page["total"] == 2
+    assert len(page["items"]) == 1
+    assert client.get("/api/jobs?ready_only=true&status=running").json()["total"] == 0
