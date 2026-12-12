@@ -110,8 +110,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         status: JobStatus | None = None,
         limit: Annotated[int, Query(ge=1, le=100)] = 20,
         offset: Annotated[int, Query(ge=0, le=9223372036854775807)] = 0,
+        oldest_first: bool = False,
     ):
-        return store.list_jobs(status, limit, offset)
+        return store.list_jobs(status, limit, offset, oldest_first=oldest_first)
 
     @router.get("/jobs/{job_id}")
     def get_job(job_id: str):
