@@ -183,6 +183,22 @@ def test_ready_to_claim_respects_backoff(store, clock):
     assert store.stats()["ready_to_claim"] == 1
 
 
+def test_stats_report_expired_leases_without_recovering_jobs(store, clock):
+    for seconds in (3, 8):
+        store.submit(payload(max_attempts=2))
+        store.claim(lease_seconds=seconds)
+    assert store.stats()["expired_leases"] == 0
+    clock.value += 3
+    stats = store.stats()
+    assert stats["expired_leases"] == 1
+    assert stats["counts"]["running"] == 2
+    assert stats["ready_to_claim"] == 0
+    assert store.recover_expired() == 1
+    assert store.stats()["expired_leases"] == 0
+    clock.value += 5
+    assert store.stats()["expired_leases"] == 1
+
+
 def test_next_due_distinguishes_ready_delayed_and_cancelled(store, clock):
     assert store.stats()["next_due_in_seconds"] is None
     for delay in (8, 2):

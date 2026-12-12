@@ -239,3 +239,5 @@ curl http://127.0.0.1:8765/metrics
 ```
 
 控制台与 `/api/stats` 区分可立即领取和延后任务。`next_due_in_seconds` 表示最近一项延后任务距离可领取还剩多少秒，无延后任务时为 `null`。实际开始时间还取决于可用工作进程。
+
+控制台、`/api/stats` 中的 `expired_leases` 和 Prometheus 指标 `queuepilot_expired_leases` 显示租约过期但尚未回收的运行中任务数。读取指标不会回收任务或更改重试时间。

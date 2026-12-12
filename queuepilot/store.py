@@ -279,6 +279,10 @@ class Store:
                 0
             ]
             now = self.clock()
+            expired = conn.execute(
+                "SELECT COUNT(*) FROM jobs WHERE status='running' AND lease_expires_at <= ?",
+                (now,),
+            ).fetchone()[0]
             ready, delayed, next_due = conn.execute(
                 """SELECT COUNT(CASE WHEN available_at <= ? THEN 1 END),
                           COUNT(CASE WHEN available_at > ? THEN 1 END),
@@ -291,6 +295,7 @@ class Store:
                 "counts": counts,
                 "total_attempts": attempts,
                 "ready_to_claim": ready,
+                "expired_leases": expired,
                 "delayed_jobs": delayed,
                 "next_due_in_seconds": next_due - now if next_due is not None else None,
             }

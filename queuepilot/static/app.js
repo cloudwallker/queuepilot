@@ -144,7 +144,10 @@
     const next = stats.next_due_in_seconds == null
       ? ""
       : ` · 延后 ${stats.delayed_jobs} 个，最近一项约 ${Math.ceil(stats.next_due_in_seconds)} 秒后到期`;
-    write("attempt-count", `累计执行 ${stats.total_attempts} 次 · 可领取 ${stats.ready_to_claim} 个${next}`);
+    const expired = stats.expired_leases
+      ? ` · 租约已过期，待回收 ${stats.expired_leases} 个`
+      : "";
+    write("attempt-count", `累计执行 ${stats.total_attempts} 次 · 可领取 ${stats.ready_to_claim} 个${next}${expired}`);
     const mock = stats.provider === "mock";
     write("provider-label", mock ? "mock · 离线摘要" : "Ollama · 本地模型");
     write("worker-label", `SQLite 持久化 · 内置 Worker ${stats.worker_enabled ? "已启用" : "已关闭"}`);

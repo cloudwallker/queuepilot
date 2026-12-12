@@ -150,5 +150,7 @@ def test_health_stats_and_metrics(client):
     stats = client.get("/api/stats").json()
     assert stats["counts"]["queued"] == 1 and stats["provider"] == "mock"
     metrics = client.get("/metrics")
+    assert "# TYPE queuepilot_expired_leases gauge" in metrics.text
+    assert "queuepilot_expired_leases 0" in metrics.text
     assert 'queuepilot_jobs{status="queued"} 1' in metrics.text
     assert metrics.headers["content-type"].startswith("text/plain")
