@@ -237,3 +237,5 @@ Queue statistics and Prometheus metrics now distinguish jobs eligible for a work
 ```sh
 curl http://127.0.0.1:8765/metrics
 ```
+
+The console and `/api/stats` distinguish ready jobs from delayed jobs. `next_due_in_seconds` reports the time until the earliest delayed job becomes eligible, or `null` when none are delayed. It is a snapshot, not a guaranteed start time.

@@ -141,7 +141,10 @@
     write("stat-succeeded", counts.succeeded);
     write("stat-failed", counts.failed);
     write("stat-cancelled", counts.cancelled);
-    write("attempt-count", `累计执行 ${stats.total_attempts} 次`);
+    const next = stats.next_due_in_seconds == null
+      ? ""
+      : ` · 延后 ${stats.delayed_jobs} 个，最近一项约 ${Math.ceil(stats.next_due_in_seconds)} 秒后到期`;
+    write("attempt-count", `累计执行 ${stats.total_attempts} 次 · 可领取 ${stats.ready_to_claim} 个${next}`);
     const mock = stats.provider === "mock";
     write("provider-label", mock ? "mock · 离线摘要" : "Ollama · 本地模型");
     write("worker-label", `SQLite 持久化 · 内置 Worker ${stats.worker_enabled ? "已启用" : "已关闭"}`);

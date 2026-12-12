@@ -237,3 +237,5 @@ QueuePilot 适合学习、单机演示和阅读持久化队列的实现。SQLite
 ```sh
 curl http://127.0.0.1:8765/metrics
 ```
+
+控制台与 `/api/stats` 区分可立即领取和延后任务。`next_due_in_seconds` 表示最近一项延后任务距离可领取还剩多少秒，无延后任务时为 `null`。实际开始时间还取决于可用工作进程。

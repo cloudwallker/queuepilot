@@ -181,3 +181,23 @@ def test_ready_to_claim_respects_backoff(store, clock):
     assert store.stats()["ready_to_claim"] == 0
     clock.value += 10
     assert store.stats()["ready_to_claim"] == 1
+
+
+def test_next_due_distinguishes_ready_delayed_and_cancelled(store, clock):
+    assert store.stats()["next_due_in_seconds"] is None
+    for delay in (8, 2):
+        job, _ = store.submit(payload(max_attempts=2))
+        claim = store.claim()
+        store.fail(job["id"], claim["lease_token"], "retry", retry_base=delay)
+    store.submit(payload())
+    stats = store.stats()
+    assert stats["ready_to_claim"] == 1
+    assert stats["delayed_jobs"] == 2
+    assert stats["next_due_in_seconds"] == 2
+    store.cancel(job["id"])
+    assert store.stats()["next_due_in_seconds"] == 8
+    clock.value += 8
+    stats = store.stats()
+    assert stats["ready_to_claim"] == 2
+    assert stats["delayed_jobs"] == 0
+    assert stats["next_due_in_seconds"] is None
