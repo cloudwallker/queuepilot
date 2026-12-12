@@ -232,4 +232,14 @@ QueuePilot 适合学习、单机演示和阅读持久化队列的实现。SQLite
 
 本地后台任务执行工具，提供清晰的任务状态、行内输入反馈、可见键盘焦点和桌面及手机布局。
 
+队列统计与 Prometheus 指标现在单列可立即领取的任务量，退避中的重试在到期后才会计入。
+
+```sh
+curl http://127.0.0.1:8765/metrics
+```
+
+控制台与 `/api/stats` 区分可立即领取和延后任务。`next_due_in_seconds` 表示最近一项延后任务距离可领取还剩多少秒，无延后任务时为 `null`。实际开始时间还取决于可用工作进程。
+
+控制台、`/api/stats` 中的 `expired_leases` 和 Prometheus 指标 `queuepilot_expired_leases` 显示租约过期但尚未回收的运行中任务数。读取指标不会回收任务或更改重试时间。
+
 使用 `GET /api/jobs?status=queued&oldest_first=true` 可以优先检查等待最久的任务，也可配合 limit、offset 翻页。

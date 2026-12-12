@@ -232,4 +232,14 @@ QueuePilot is intended for learning, local demonstrations, and reading the mecha
 
 Local job execution with readable task status, inline input feedback, visible keyboard focus, and layouts for desktop and mobile.
 
+Queue statistics and Prometheus metrics now distinguish jobs eligible for a worker claim from delayed retries.
+
+```sh
+curl http://127.0.0.1:8765/metrics
+```
+
+The console and `/api/stats` distinguish ready jobs from delayed jobs. `next_due_in_seconds` reports the time until the earliest delayed job becomes eligible, or `null` when none are delayed. It is a snapshot, not a guaranteed start time.
+
+The console, `/api/stats` (`expired_leases`) and Prometheus gauge `queuepilot_expired_leases` show running jobs awaiting recovery after lease expiry. Reading these metrics does not reclaim jobs or change retry timing.
+
 Use `GET /api/jobs?status=queued&oldest_first=true` to inspect the oldest queued jobs first. The ordering also applies across limit/offset pages.
