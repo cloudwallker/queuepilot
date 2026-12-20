@@ -232,3 +232,21 @@ def test_ready_only_uses_the_claim_window_without_mutating_jobs(store, clock):
     assert page["items"][0]["id"] == job["id"]
     assert store.get(job["id"])["status"] == "retry_wait"
     assert store.stats()["ready_to_claim"] == page["total"]
+
+def test_oldest_ready_age_starts_after_backoff_and_excludes_claimed_jobs(store, clock):
+    assert store.stats()["oldest_ready_seconds"] is None
+    job, _ = store.submit(payload())
+    clock.value += 3
+    assert store.stats()["oldest_ready_seconds"] == 3
+    claim = store.claim()
+    assert store.fail(job["id"], claim["lease_token"], "retry", retry_base=5)
+    assert store.stats()["oldest_ready_seconds"] is None
+    clock.value += 5
+    assert store.stats()["oldest_ready_seconds"] == 0
+    clock.value += 2
+    second, _ = store.submit(payload())
+    assert store.stats()["oldest_ready_seconds"] == 2
+    store.cancel(job["id"])
+    assert store.stats()["oldest_ready_seconds"] == 0
+    store.cancel(second["id"])
+    assert store.stats()["oldest_ready_seconds"] is None

@@ -247,3 +247,5 @@ curl http://127.0.0.1:8765/metrics
 ## 只读检查可领取任务
 
 `GET /api/jobs?ready_only=true&oldest_first=true` 列出当前到期且仍有尝试次数的排队与重试任务。筛选先于计数和分页，可与 `status` 取交集，不会占用租约。结果仅代表请求时的快照。新增两个 SQLite 索引以加快正反时间顺序浏览，会增加存储和写入开销。
+
+`GET /api/stats` 新增 `oldest_ready_seconds`，统计已可领取任务中的最长等待时间，从满足领取条件时开始计时，排除重试退避。无可领取任务时返回 `null`。Prometheus 提供 `queuepilot_oldest_ready_seconds`（队列空时为 0）和 `queuepilot_delayed_jobs`，便于区分消费积压与延迟重试。

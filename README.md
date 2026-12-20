@@ -247,3 +247,5 @@ Use `GET /api/jobs?status=queued&oldest_first=true` to inspect the oldest queued
 ## Inspect ready jobs without claiming them
 
 `GET /api/jobs?ready_only=true&oldest_first=true` lists queued jobs and due retries with attempts remaining. The filter applies before counting and pagination, intersects with `status`, and never acquires a lease. Workers can claim jobs after this snapshot. Two SQLite indexes speed up browsing in both chronological directions, with additional storage and write cost.
+
+Monitor worker lag with `oldest_ready_seconds` in `GET /api/stats`. The oldest waiting job starts aging when it becomes claimable, excluding retry backoff. An empty ready queue returns `null`. The Prometheus gauges `queuepilot_oldest_ready_seconds` (zero for empty queues) and `queuepilot_delayed_jobs` separate worker lag from scheduled retries.
